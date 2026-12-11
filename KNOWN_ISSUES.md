@@ -18,5 +18,5 @@
 - "Solo con Wi‑Fi" no cambia las descargas que ya están en cola.
 
 ## Sin probar en un teléfono físico
-Notificaciones, reproducción, compartir, selector de importación y la descarga completa desde la interfaz
-no tienen prueba automática.
+El diseño no se ha revisado visualmente. No tienen prueba automática las notificaciones, compartir, el
+selector de importación, cancelar o reintentar desde la interfaz ni el pegado automático.

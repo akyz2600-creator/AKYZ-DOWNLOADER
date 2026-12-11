@@ -1,0 +1,14 @@
+name: Diagnóstico TikTok
+on:
+  push:
+    paths: ['.github/workflows/diag-tiktok.yml']
+permissions: {}
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          for v in "@scout2015/video/6718335390845095173" "@tiktok/video/7106594312292453675"; do
+            body=$(curl -s -A 'AkyzDownloader/1.0 (Android)' -w ' HTTP %{http_code}' "https://www.tiktok.com/oembed?url=https://www.tiktok.com/$v&format=json" | head -c 900 | tr '\n' ' ')
+            echo "::notice title=$v::${body//%/%25}"
+          done

@@ -142,7 +142,9 @@ class MediaResolver(
 
         fun parseOembed(data: JSONObject, videoUrl: String, platform: Platform): MediaInfo {
             val title = data.text("title")
-            val author = data.text("author_name")
+            // TikTok a veces responde solo con el reproductor: el usuario sale del propio enlace.
+            val handle = Regex("""tiktok\.com/(@[^/?]+)""").find(videoUrl)?.groupValues?.get(1)
+            val author = data.text("author_name") ?: handle?.takeIf { data.text("embed_product_id") != null }
             val thumbnail = data.text("thumbnail_url")
             // Algunas respuestas de error llegan con código 200 y sin ningún dato del vídeo.
             if (title == null && author == null && thumbnail == null) {
@@ -154,7 +156,11 @@ class MediaResolver(
                 title = title ?: "Publicación de ${author ?: platform.label}",
                 author = author,
                 thumbnailUrl = thumbnail,
-                notice = if (platform == Platform.YOUTUBE) YOUTUBE_NOTICE else TIKTOK_NOTICE,
+                notice = when {
+                    platform == Platform.YOUTUBE -> YOUTUBE_NOTICE
+                    title == null -> "TikTok no entregó título ni miniatura. $TIKTOK_NOTICE"
+                    else -> TIKTOK_NOTICE
+                },
             )
         }
 

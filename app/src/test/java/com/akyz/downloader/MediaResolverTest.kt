@@ -47,6 +47,15 @@ class MediaResolverTest {
     }
 
     @Test
+    fun tiktokPlayerOnlyResponseStillPreviews() {
+        val data = JSONObject("""{"type": "video", "embed_product_id": "671", "html": "<iframe></iframe>"}""")
+        val url = "https://www.tiktok.com/@scout2015/video/671"
+        val info = MediaResolver.parseOembed(data, url, Platform.TIKTOK)
+        assertEquals("Publicación de @scout2015", info.title)
+        assertEquals(null, info.thumbnailUrl)
+    }
+
+    @Test
     fun directRejectsWebPages() {
         assertThrows(ResolveException::class.java) {
             MediaResolver.directInfo("u", "https://example.com/video.mp4".toHttpUrl(), "text/html", null, 10)

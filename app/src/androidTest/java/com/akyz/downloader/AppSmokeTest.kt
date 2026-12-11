@@ -1,15 +1,22 @@
 package com.akyz.downloader
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
+import com.akyz.downloader.core.LinkParser
+import com.akyz.downloader.core.ParsedLink
 import com.akyz.downloader.data.DownloadItem
+import com.akyz.downloader.data.DownloadStatus
 import com.akyz.downloader.data.FileTransfer
 import com.akyz.downloader.data.Network
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,6 +59,41 @@ class AppSmokeTest {
             assertTrue(renamed.name.startsWith("renombrado"))
             item = item.copy(localUri = renamed.uri, filePath = renamed.path, fileName = renamed.name)
             assertTrue(app.storage.delete(item))
+        }
+    }
+
+    /** Recorrido real: analizar, descargar en segundo plano, guardar y reproducir. */
+    @Test
+    fun resolvesDownloadsAndPlays() {
+        val info = runBlocking {
+            app.resolver.resolve(
+                LinkParser.parse("https://archive.org/details/BigBuckBunny_124") as ParsedLink.Supported,
+            )
+        }
+        val option = info.options.minBy { it.sizeBytes ?: Long.MAX_VALUE }
+        runBlocking { app.repository.enqueue(info, option) }
+        val item = runBlocking {
+            withTimeout(300_000) {
+                app.repository.items.first { list ->
+                    list.firstOrNull()?.status in setOf(DownloadStatus.COMPLETED, DownloadStatus.FAILED)
+                }.first()
+            }
+        }
+        assertEquals(item.error, DownloadStatus.COMPLETED, item.status)
+        try {
+            assertTrue(app.storage.exists(item))
+            option.sizeBytes?.let { assertEquals(it, item.bytes) }
+
+            compose.onNodeWithTag("tab_library").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithText(item.title).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText(item.title).performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithContentDescription("Compartir").fetchSemanticsNodes().isNotEmpty()
+            }
+            Thread.sleep(5_000)
+            compose.onNodeWithText("No se puede reproducir este archivo en el dispositivo.").assertDoesNotExist()
+        } finally {
+            runBlocking { app.repository.deleteFile(item) }
         }
     }
 

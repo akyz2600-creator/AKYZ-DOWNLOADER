@@ -1,0 +1,24 @@
+name: Publicar APK
+on:
+  push:
+    paths: ['.github/workflows/publish-apk.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AkyzDownloader-debug-apk
+          run-id: 48687414798
+          github-token: ${{ github.token }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv app-debug.apk AkyzDownloader-1.0.0-debug.apk
+          gh release create v1.0.0 AkyzDownloader-1.0.0-debug.apk \
+            --repo "$GITHUB_REPOSITORY" --target 428875682885cc174f9f194f87b0bbca590acc22 --prerelease \
+            --title "Akyz Downloader 1.0.0 (debug)" \
+            --notes "APK de prueba para Android 10 o superior. Compilado y probado en la ejecución 48687414798."

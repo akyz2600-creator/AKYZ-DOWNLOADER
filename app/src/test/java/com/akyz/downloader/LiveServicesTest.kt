@@ -18,7 +18,7 @@ class LiveServicesTest {
 
     private fun resolve(url: String) = runBlocking {
         resolver.resolve(LinkParser.parse(url) as ParsedLink.Supported).also {
-            println("LIVE ${it.platform}: ${it.title} (${it.options.size} opciones)")
+            println("LIVE ${it.platform}: ${it.title} (${it.options.size} opciones) autor=${it.author} miniatura=${it.thumbnailUrl != null}")
         }
     }
 

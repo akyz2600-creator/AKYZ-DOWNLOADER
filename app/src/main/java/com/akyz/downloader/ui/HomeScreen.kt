@@ -114,7 +114,7 @@ fun HomeScreen(onAnalyze: (String) -> Unit, onImport: () -> Unit) {
                 },
             ) {
                 Icon(Icons.Rounded.ContentPaste, null)
-                Text("  Pegar del portapapeles")
+                Text("Pegar del portapapeles", Modifier.padding(start = 8.dp))
             }
             AnimatedVisibility(parsed != null) {
                 when (parsed) {

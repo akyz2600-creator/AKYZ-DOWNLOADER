@@ -62,14 +62,7 @@ class MediaResolver(
             .addQueryParameter("format", "json")
             .build()
         val data = json(url, "El vídeo no existe, es privado o no permite ver sus datos.")
-        return MediaInfo(
-            platform = platform,
-            pageUrl = videoUrl,
-            title = data.text("title") ?: "Publicación de ${platform.label}",
-            author = data.text("author_name"),
-            thumbnailUrl = data.text("thumbnail_url"),
-            notice = if (platform == Platform.YOUTUBE) YOUTUBE_NOTICE else TIKTOK_NOTICE,
-        )
+        return parseOembed(data, videoUrl, platform)
     }
 
     private fun youtube(link: ParsedLink.Supported) =
@@ -145,6 +138,24 @@ class MediaResolver(
                 else -> v.toString()
             }
             return value.trim().ifEmpty { null }
+        }
+
+        fun parseOembed(data: JSONObject, videoUrl: String, platform: Platform): MediaInfo {
+            val title = data.text("title")
+            val author = data.text("author_name")
+            val thumbnail = data.text("thumbnail_url")
+            // Algunas respuestas de error llegan con código 200 y sin ningún dato del vídeo.
+            if (title == null && author == null && thumbnail == null) {
+                throw ResolveException("${platform.label} no entregó datos de esta publicación.")
+            }
+            return MediaInfo(
+                platform = platform,
+                pageUrl = videoUrl,
+                title = title ?: "Publicación de ${author ?: platform.label}",
+                author = author,
+                thumbnailUrl = thumbnail,
+                notice = if (platform == Platform.YOUTUBE) YOUTUBE_NOTICE else TIKTOK_NOTICE,
+            )
         }
 
         fun parseArchive(id: String, pageUrl: String, data: JSONObject): MediaInfo {

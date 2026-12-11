@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -81,7 +83,8 @@ fun AccentButton(
             .background(AccentBrush, alpha = if (enabled) 1f else 0.25f),
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-        Text("  $text", fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontWeight = FontWeight.SemiBold)
     }
 }
 

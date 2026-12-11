@@ -49,6 +49,7 @@ import com.akyz.downloader.core.Platform
 fun PreviewScreen(onBack: () -> Unit, onQueued: () -> Unit, onImport: () -> Unit) {
     val model: PreviewViewModel = viewModel(factory = ViewModels)
     val state by model.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -69,6 +70,11 @@ fun PreviewScreen(onBack: () -> Unit, onQueued: () -> Unit, onImport: () -> Unit
             is PreviewState.Error -> GlowCard {
                 Text(current.message, color = MaterialTheme.colorScheme.error)
                 OutlinedButton(onClick = model::load) { Text("Reintentar") }
+                model.link?.let { link ->
+                    OutlinedButton(onClick = { context.openUrl(link.url) }) {
+                        Text("Abrir en ${link.platform.label}")
+                    }
+                }
                 OutlinedButton(onClick = onImport) { Text("Importar un archivo propio") }
             }
             is PreviewState.Ready -> Content(current, model, onQueued, onImport)

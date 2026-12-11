@@ -14,6 +14,7 @@ import com.akyz.downloader.core.DownloadOption
 import com.akyz.downloader.core.LinkParser
 import com.akyz.downloader.core.MediaInfo
 import com.akyz.downloader.core.ParsedLink
+import com.akyz.downloader.core.Platform
 import com.akyz.downloader.data.DownloadItem
 import com.akyz.downloader.data.DownloadRepository
 import com.akyz.downloader.data.DownloadStatus
@@ -68,6 +69,10 @@ class PreviewViewModel(
 ) : ViewModel() {
     private val url: String = handle.get<String>("url").orEmpty()
     val state = MutableStateFlow<PreviewState>(PreviewState.Loading)
+
+    /** Enlace de plataforma reconocido, para abrirlo en su app si falla la vista previa. */
+    val link = (LinkParser.parse(url) as? ParsedLink.Supported)
+        ?.takeIf { it.platform == Platform.YOUTUBE || it.platform == Platform.TIKTOK }
 
     init {
         load()

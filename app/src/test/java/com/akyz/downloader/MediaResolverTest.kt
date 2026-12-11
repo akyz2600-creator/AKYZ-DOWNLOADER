@@ -1,6 +1,7 @@
 package com.akyz.downloader
 
 import com.akyz.downloader.core.MediaType
+import com.akyz.downloader.core.Platform
 import com.akyz.downloader.data.MediaResolver
 import com.akyz.downloader.data.ResolveException
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -36,6 +37,13 @@ class MediaResolverTest {
     fun restrictedArchiveItemOffersNothing() {
         val data = JSONObject("""{"metadata": {"access-restricted-item": "true"}, $files}""")
         assertTrue(MediaResolver.parseArchive("demo", "u", data).options.isEmpty())
+    }
+
+    @Test
+    fun oembedWithoutVideoDataIsAnError() {
+        assertThrows(ResolveException::class.java) {
+            MediaResolver.parseOembed(JSONObject("""{"code": 400, "message": "x"}"""), "u", Platform.TIKTOK)
+        }
     }
 
     @Test

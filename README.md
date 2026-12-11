@@ -21,8 +21,8 @@ compartir, abrir y eliminar · reproductor de vídeo y audio · galería o carpe
 
 ## Instalar el APK
 
-1. En GitHub: **Actions** → última ejecución en verde de *Android* → **Artifacts** → `AkyzDownloader-debug-apk`.
-2. Descomprime el ZIP en el teléfono y abre `app-debug.apk`.
+1. En el teléfono, descarga [AkyzDownloader-1.0.0-debug.apk](https://github.com/akyz2600-creator/AKYZ-DOWNLOADER/releases/download/v1.0.0/AkyzDownloader-1.0.0-debug.apk).
+2. Abre el archivo descargado.
 3. Autoriza "Instalar apps desconocidas" si Android lo pide.
 
 Requiere Android 10 o superior. Si ya tienes instalada una compilación anterior, desinstálala primero
